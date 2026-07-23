@@ -1,19 +1,22 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import os
 from xgboost import XGBClassifier
 
 st.set_page_config(page_title="Student Placement Predictor", page_icon="🎓", layout="centered")
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 @st.cache_resource
 def load_artifacts():
     model = XGBClassifier()
-    model.load_model("best_model.json")
-    label_encoders = joblib.load("label_encoders.pkl")
-    feature_names = joblib.load("feature_names.pkl")
-    model_name = joblib.load("best_model_name.pkl")
+    model.load_model(os.path.join(SCRIPT_DIR, "best_model.json"))
+    
+    label_encoders = joblib.load(os.path.join(SCRIPT_DIR, "label_encoders.pkl"))
+    feature_names = joblib.load(os.path.join(SCRIPT_DIR, "feature_names.pkl"))
+    model_name = joblib.load(os.path.join(SCRIPT_DIR, "best_model_name.pkl"))
     return model, label_encoders, feature_names, model_name
-
 model, label_encoders, feature_names, model_name = load_artifacts()
 
 st.title("🎓 Student Placement Prediction Dashboard")
@@ -78,3 +81,4 @@ if submitted:
 
 st.divider()
 st.caption("Built as a portfolio project | Trained on a synthetic 100K-student placement dataset (Kaggle) using Logistic Regression, Random Forest, and XGBoost comparison.")
+
